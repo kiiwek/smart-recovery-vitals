@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Sensor data is read in the browser from the user's own Supabase project (VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY, anon key only) via src/lib/sensor.ts; RLS governs access, so never add a service key. Why: user owns the DB and RLS.
+- Data refresh uses React Query refetchInterval (5 s) in useSensorData. Why: live dashboard without realtime setup.
+- HRR logic lives in src/lib/hrr.ts with tests in src/test/hrr.test.ts; never interpolate missing readings. Why: brief forbids invented values.
+- UI strings go through src/lib/i18n.ts (vi default, en). Why: bilingual requirement.
