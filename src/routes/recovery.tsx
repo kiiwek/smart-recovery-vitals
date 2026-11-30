@@ -21,7 +21,7 @@ function trend(rows: SensorRow[], key: "heart_rate" | "spo2" | "temperature") {
 
 function Recovery() {
   const { t, lang } = usePrefs();
-  const { rows, isLoading, isError, notConfigured } = useSensorData();
+  const { sessionRows: rows, isLoading, isError, notConfigured } = useSensorData();
   const h = computeHrr(rows.map((r) => ({ t: r.recovery_time ?? NaN, hr: r.heart_rate })));
   const maxT = rows.reduce<number | null>((m, r) => (r.recovery_time !== null && (m === null || r.recovery_time > m) ? r.recovery_time : m), null);
   const vi = lang === "vi";

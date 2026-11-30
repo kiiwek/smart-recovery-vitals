@@ -1,3 +1,5 @@
+import { getClient, isSupabaseConfigured } from "@/lib/sensor";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Activity, BarChart3, Cpu, History, Info, LayoutDashboard, Menu, Moon, PanelLeftClose, PanelLeftOpen, Settings, Sun } from "lucide-react";
@@ -54,7 +56,9 @@ function Controls() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { t } = usePrefs();
+  const { t, lang, deviceId, setDeviceId } = usePrefs();
+  const qc = useQueryClient();
+  const [authMessage, setAuthMessage] = useState("");
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
   return (
@@ -93,7 +97,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </Sheet>
 
       <main className={cn("transition-[padding] duration-300", collapsed ? "lg:pl-20" : "lg:pl-64")}>
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">{children}</div>
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10"><div className="mb-5 flex flex-wrap items-center gap-2"><span className="text-sm text-muted-foreground">{lang === "vi" ? "Nguồn đo" : "Data source"}</span>{["DEMO", "REAL"].map(id => <button key={id} aria-pressed={deviceId === id} onClick={() => setDeviceId(id)} className={cn("rounded-full border px-4 py-2 text-sm font-semibold", deviceId === id ? "bg-primary text-primary-foreground" : "bg-card text-foreground")}>{id === "DEMO" ? (lang === "vi" ? "Mô phỏng" : "Simulation") : (lang === "vi" ? "Thiết bị thật" : "Real device")}</button>)}</div>{deviceId === "REAL" && <form className="mb-5 flex flex-wrap items-center gap-2" onSubmit={async e => { e.preventDefault(); const f = new FormData(e.currentTarget); try { if (!isSupabaseConfigured()) throw new Error("Supabase not configured"); const { error } = await getClient().auth.signInWithPassword({email: String(f.get("email")), password: String(f.get("password"))}); if (error) throw error; setAuthMessage("OK"); await qc.invalidateQueries({queryKey:["sensor_data"]}); } catch (err) { setAuthMessage(err instanceof Error ? err.message : "Login failed"); } }}><input required name="email" type="email" placeholder="Email" className="rounded-xl border bg-card p-2"/><input required name="password" type="password" placeholder="Password" className="rounded-xl border bg-card p-2"/><button className="rounded-xl bg-primary p-2 text-primary-foreground" type="submit">{lang === "vi" ? "Đăng nhập" : "Sign in"}</button><button type="button" className="rounded-xl border p-2" onClick={async () => { if (isSupabaseConfigured()) await getClient().auth.signOut(); qc.removeQueries({queryKey:["sensor_data", "REAL"]}); setDeviceId("DEMO"); setAuthMessage(""); }}>{lang === "vi" ? "Đăng xuất" : "Sign out"}</button><span role="status" className="text-sm">{authMessage}</span></form>}{children}</div>
       </main>
     </div>
   );

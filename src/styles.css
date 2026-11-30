@@ -180,3 +180,18 @@
   }
   h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
 }
+
+:root:not(.dark) {
+ --background: #fff8f3; --foreground: #503a34; --card: #ffffff; --card-foreground: #503a34;
+ --primary: #a84d34; --primary-foreground: #fff; --muted: #fff0e7; --muted-foreground: #76594f;
+ --secondary: #ffe4d5; --secondary-foreground: #704333; --accent: #ffe4d5; --accent-foreground: #704333;
+ --border: #f0dcd2; --input: #e9d1c6; --ring: #c77b61; --sidebar: #fff; --sidebar-foreground: #503a34;
+ --sidebar-accent: #ffe4d5; --sidebar-accent-foreground: #704333; --sidebar-border: #f0dcd2;
+ --coral: #b74c69; --sky: #326e9e; --amber: #a45b25; --sage: #e9a68e;
+}
+.metric-heart { background: var(--coral-soft); }
+.metric-oxygen { background: var(--sky-soft); }
+.metric-temp { background: var(--amber-soft); }
+:root:not(.dark) .metric-heart { background: #ffe5e8; }
+:root:not(.dark) .metric-oxygen { background: #e4f2ff; }
+:root:not(.dark) .metric-temp { background: #ffe9d6; }
