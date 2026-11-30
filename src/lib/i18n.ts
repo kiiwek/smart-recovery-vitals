@@ -21,7 +21,7 @@ const dict = {
   demoData: ["Dữ liệu mô phỏng (DEMO)", "Demonstration data (DEMO)"],
   demo: ["Mô phỏng", "Demo"],
   sensor: ["Cảm biến", "Sensor"],
-  disclaimer: ["Nguyên mẫu phục vụ học tập — không phải thiết bị chẩn đoán y tế.", "Educational prototype — not a medical diagnostic device."],
+  disclaimer: ["Một chút quan tâm cho cơ thể mỗi ngày ♡ Dự án học tập, không dùng để chẩn đoán y tế.", "A little care for your body every day ♡ A learning project, not for medical diagnosis."],
   loading: ["Đang tải dữ liệu…", "Loading data…"],
   empty: ["Chưa có bản ghi nào.", "No measurements yet."],
   error: ["Không thể tải dữ liệu từ Supabase. Đang thử lại mỗi 5 giây.", "Couldn't load data from Supabase. Retrying every 5 seconds."],

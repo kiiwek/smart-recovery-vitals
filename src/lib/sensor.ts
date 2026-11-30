@@ -34,13 +34,21 @@ export class NotConfiguredError extends Error {}
 /** Fetch newest readings for the selected device, subject to RLS. */
 export async function fetchSensorData(deviceId = DEMO_DEVICE_ID): Promise<SensorRow[]> {
   if (!isSupabaseConfigured()) throw new NotConfiguredError("not-configured");
+  if (deviceId === DEMO_DEVICE_ID) {
+    const url = new URL(`${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/sensor_data`);
+    url.search = new URLSearchParams({ select: "*", device_id: `eq.${DEMO_DEVICE_ID}`, order: "created_at.desc,id.desc", limit: "1000" }).toString();
+    const response = await fetch(url, { headers: { apikey: SUPABASE_KEY }, signal: AbortSignal.timeout(10000), cache: "no-store" });
+    if (!response.ok) throw new Error(`Supabase HTTP ${response.status}: ${await response.text()}`);
+    return ((await response.json()) as SensorRow[]).reverse();
+  }
   const { data, error } = await getClient()
     .from("sensor_data")
     .select("id,device_id,session_id,heart_rate,spo2,temperature,red_raw,ir_raw,sampling_interval,recovery_time,created_at")
     .eq("device_id", deviceId)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
-    .limit(1000);
+    .limit(1000)
+    .abortSignal(AbortSignal.timeout(10000));
   if (error) throw new Error(`Supabase ${error.code}: ${error.message}`);
   return ((data ?? []) as SensorRow[]).reverse();
 }
