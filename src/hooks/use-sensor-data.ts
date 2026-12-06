@@ -7,7 +7,7 @@ export function useSensorData() {
   const q = useQuery({
     queryKey: ["sensor_data", deviceId],
     queryFn: () => fetchSensorData(deviceId),
-    refetchInterval: 5000,
+    refetchInterval: deviceId === "REAL" ? 1000 : 5000,
     retry: (n, e) => !(e instanceof NotConfiguredError) && n < 2,
   });
   return { ...q, rows: q.data ?? [], sessionRows: latestSession(q.data ?? []), notConfigured: q.error instanceof NotConfiguredError };
